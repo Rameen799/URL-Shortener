@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Shortener</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+      margin: 0;
+      padding: 0;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #222;
+      margin-bottom: 25px;
+      font-size: 2.2rem;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      margin: 20px auto;
+      text-align: left;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 8px;
+      display: block;
+      color: #444;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      width: 70%;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-right: 10px;
+      font-size: 14px;
+      transition: border 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #007BFF;
+      box-shadow: 0 0 5px rgba(0,123,255,0.3);
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      background: #007BFF;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    th {
+      background: #007BFF;
+      color: white;
+      padding: 14px;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    tr:hover {
+      background: #eef7ff;
+    }
+
+    .copy-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      background: #28a745;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .copy-btn:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 URL Shortener</h1>
+
+    <% if (locals.id) { %>
+      <div class="card">
+        <p><strong>URL Generated:</strong> 
+          <a href="http://localhost:8001/url/<%= id %>" target="_blank">
+            http://localhost:8001/url/<%= id %>
+          </a>
+          <button class="copy-btn" onclick="copyToClipboard('http://localhost:8001/url/<%= id %>')">Copy</button>
+        </p>
+      </div>
+    <% } %>
+
+    <div class="card">
+      <form method="POST" action="/url">
+        <label for="url">Enter Your Original URL</label>
+        <input type="text" id="url" name="url" placeholder="https://example.com" required />
+        <button type="submit">Generate</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <% if (urls && urls.length > 0) { %>
+        <table>
+          <thead>
+            <tr>
+              <th>S. No</th>
+              <th>ShortID</th>
+              <th>Redirect</th>
+              <th>Clicks</th>
+              <th>Copy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% urls.forEach(function(url, index) { %>
+              <tr>
+                <td><%= index + 1 %></td>
+                <td><%= url.shortId %></td>
+                <td><a href="<%= url.redirectURL %>" target="_blank"><%= url.redirectURL %></a></td>
+                <td><%= url.visitHistory.length %></td>
+                <td>
+                  <button class="copy-btn" onclick="copyToClipboard('http://localhost:8001/url/<%= url.shortId %>')">Copy</button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <p>No URLs found yet.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <script>
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Copied: " + text);
+      }).catch(err => {
+        console.error("Error copying text: ", err);
+      });
+    }
+  </script>
+</body>
+</html>
